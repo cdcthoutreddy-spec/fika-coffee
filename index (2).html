@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fika Coffee Bar — Kokapet, Hyderabad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@1,300&display=swap" rel="stylesheet" />
+  <style>
+    /* =========== DESIGN TOKENS =========== */
+    :root {
+      --espresso:  #1C1210;
+      --roast:     #3B1F14;
+      --mahogany:  #6B3A2A;
+      --caramel:   #B07040;
+      --cream:     #F2EAD8;
+      --parchment: #FBF6EE;
+      --chalk:     #FDFAF4;
+      --shadow-sm: 0 2px 12px rgba(28,18,16,.12);
+      --shadow-md: 0 8px 32px rgba(28,18,16,.18);
+      --shadow-lg: 0 20px 60px rgba(28,18,16,.25);
+      --r:         14px;
+      --nav-h:     72px;
+      --ease:      cubic-bezier(.22,.68,0,1.2);
+    }
+
+    /* =========== RESET =========== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--parchment);
+      color: var(--espresso);
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a  { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* =========== PRELOADER =========== */
+    #preloader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--espresso);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 20px;
+      transition: opacity .6s ease, visibility .6s ease;
+    }
+    #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .pre-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      color: var(--cream);
+      letter-spacing: .15em;
+      animation: preLogoPulse 1.4s ease infinite alternate;
+    }
+    @keyframes preLogoPulse { from { opacity: .3 } to { opacity: 1 } }
+    .pre-bar {
+      width: 180px; height: 2px;
+      background: var(--roast);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .pre-bar::after {
+      content: '';
+      display: block; width: 50%; height: 100%;
+      background: var(--caramel);
+      animation: preSlide 1.2s ease infinite;
+    }
+    @keyframes preSlide {
+      0%   { transform: translateX(-100%) }
+      100% { transform: translateX(300%) }
+    }
+
+    /* =========== NAVBAR =========== */
+    #nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      height: var(--nav-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 clamp(20px, 5vw, 80px);
+      transition: background .4s ease, height .4s ease, box-shadow .4s ease;
+    }
+    #nav.scrolled {
+      background: rgba(28,18,16,.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      height: 58px;
+      box-shadow: var(--shadow-md);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      color: var(--cream);
+      letter-spacing: .12em;
+      flex-shrink: 0;
+    }
+    .nav-logo span { color: var(--caramel); }
+    .nav-links { display: flex; gap: clamp(20px, 3vw, 40px); }
+    .nav-links a {
+      color: rgba(242,234,216,.75);
+      font-size: .88rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-weight: 500;
+      position: relative;
+      transition: color .3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--caramel);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .35s var(--ease);
+    }
+    .nav-links a:hover               { color: var(--cream); }
+    .nav-links a:hover::after        { transform: scaleX(1); }
+
+    /* Hamburger */
+    .nav-toggle {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 4px; background: none; border: none;
+    }
+    .nav-toggle span {
+      display: block; width: 24px; height: 2px;
+      background: var(--cream); border-radius: 2px;
+      transition: transform .3s, opacity .3s;
+    }
+    .nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-toggle.open span:nth-child(2) { opacity: 0; }
+    .nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile drawer */
+    .mobile-menu {
+      position: fixed; top: 0; right: -100%; width: 260px; height: 100vh;
+      background: var(--espresso);
+      padding: calc(var(--nav-h) + 24px) 32px 32px;
+      display: flex; flex-direction: column; gap: 28px;
+      z-index: 800;
+      transition: right .4s var(--ease);
+      box-shadow: var(--shadow-lg);
+    }
+    .mobile-menu.open { right: 0; }
+    .mobile-menu a {
+      color: var(--cream); font-size: 1.1rem;
+      letter-spacing: .08em; text-transform: uppercase; font-weight: 500;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(242,234,216,.1);
+      transition: color .3s;
+    }
+    .mobile-menu a:hover { color: var(--caramel); }
+
+    .menu-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 799;
+      background: rgba(0,0,0,.5);
+    }
+    .menu-overlay.show { display: block; }
+
+    /* =========== HERO =========== */
+    #hero {
+      position: relative; width: 100%; height: 100svh;
+      min-height: 600px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* Real hero image — fills background */
+    .hero-bg {
+      position: absolute; inset: 0;
+      overflow: hidden;
+    }
+    .hero-bg img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transform: scale(1.08);
+      transition: transform 12s ease-out;
+      will-change: transform;
+    }
+    .hero-bg img.loaded { transform: scale(1); }
+    /* Dark gradient overlay */
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(28,18,16,.55) 0%,
+        rgba(28,18,16,.28) 50%,
+        rgba(28,18,16,.78) 100%
+      );
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center;
+      padding: 0 24px;
+    }
+    .hero-eyebrow {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(.9rem, 2vw, 1.1rem);
+      color: var(--caramel);
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .8s .4s forwards;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 10vw, 8rem);
+      color: var(--cream);
+      line-height: 1;
+      letter-spacing: -.01em;
+      margin: 16px 0 8px;
+      opacity: 0; transform: translateY(30px);
+      animation: fadeUp .9s .65s forwards;
+    }
+    .hero-title span { color: var(--caramel); }
+    .hero-sub {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.1rem, 3vw, 2rem);
+      color: rgba(242,234,216,.82);
+      letter-spacing: .06em;
+      margin-bottom: 44px;
+      opacity: 0; transform: translateY(20px);
+      animation: fadeUp .8s .9s forwards;
+    }
+    .hero-btns {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp .8s 1.1s forwards;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 34px;
+      border-radius: 40px;
+      font-size: .92rem; font-weight: 500;
+      letter-spacing: .06em; text-transform: uppercase;
+      cursor: pointer;
+      transition: transform .25s var(--ease), box-shadow .25s;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .btn-primary            { background: var(--caramel); color: var(--chalk); }
+    .btn-primary:hover      { background: #C48050; }
+    .btn-ghost {
+      border: 1.5px solid rgba(242,234,216,.55);
+      color: var(--cream);
+      backdrop-filter: blur(8px);
+      background: transparent;
+    }
+    .btn-ghost:hover { background: rgba(242,234,216,.1); border-color: var(--cream); }
+
+    /* Scroll indicator */
+    .hero-scroll {
+      position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+      z-index: 2; text-align: center;
+      animation: bobble 2.2s ease-in-out infinite;
+    }
+    .hero-scroll span {
+      display: block; width: 28px; height: 44px;
+      border: 2px solid rgba(242,234,216,.4);
+      border-radius: 20px; margin: 0 auto; position: relative;
+    }
+    .hero-scroll span::after {
+      content: '';
+      position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
+      width: 4px; height: 8px;
+      background: var(--caramel); border-radius: 4px;
+      animation: scrollDot 2s ease-in-out infinite;
+    }
+    @keyframes bobble    { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+    @keyframes scrollDot { 0%,100%{opacity:1;transform:translateX(-50%) translateY(0)} 80%{opacity:0;transform:translateX(-50%) translateY(12px)} }
+
+    /* =========== SHARED SECTION STYLES =========== */
+    section { padding: clamp(72px,10vw,120px) clamp(20px,6vw,80px); }
+    .section-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      color: var(--caramel);
+      font-size: 1rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1.15;
+      color: var(--espresso);
+    }
+    .section-title span { color: var(--caramel); }
+    .divider {
+      width: 52px; height: 2px;
+      background: var(--caramel); border-radius: 2px;
+      margin: 20px 0 32px;
+    }
+
+    /* =========== ABOUT =========== */
+    #about {
+      background: var(--chalk);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(40px, 6vw, 80px);
+      align-items: center;
+    }
+    .about-img-wrap {
+      position: relative;
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      aspect-ratio: 4/5;
+      /* prevent layout shift */
+      background: var(--cream);
+    }
+    .about-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center top;
+      transition: transform .7s ease;
+    }
+    .about-img-wrap:hover img { transform: scale(1.04); }
+    .about-badge {
+      position: absolute; bottom: 24px; left: -20px;
+      background: var(--caramel); color: var(--chalk);
+      padding: 14px 22px; border-radius: 10px;
+      font-family: 'Playfair Display', serif;
+      box-shadow: var(--shadow-md);
+    }
+    .about-badge .num   { font-size: 2rem; font-weight: 700; display: block; line-height: 1; }
+    .about-badge .label { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; }
+    .about-text p {
+      color: #5A3D30;
+      font-size: clamp(.95rem, 1.5vw, 1.05rem);
+      line-height: 1.8; margin-bottom: 18px;
+    }
+    .about-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .pill {
+      background: var(--cream);
+      border: 1px solid rgba(107,58,42,.15);
+      color: var(--mahogany);
+      padding: 8px 18px; border-radius: 20px;
+      font-size: .85rem; letter-spacing: .04em;
+    }
+
+    /* =========== MENU =========== */
+    #menu { background: var(--parchment); }
+    .menu-head { text-align: center; margin-bottom: 56px; }
+    .menu-head .divider { margin: 20px auto 0; }
+    .menu-tabs {
+      display: flex; gap: 8px; justify-content: center;
+      flex-wrap: wrap; margin-bottom: 44px;
+    }
+    .tab-btn {
+      padding: 10px 26px; border-radius: 30px;
+      border: 1.5px solid rgba(107,58,42,.22);
+      background: transparent; color: var(--mahogany);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .88rem; letter-spacing: .06em; text-transform: uppercase;
+      cursor: pointer;
+      transition: background .25s, color .25s, border-color .25s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--espresso); color: var(--cream); border-color: var(--espresso);
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 28px;
+    }
+    .menu-card {
+      background: var(--chalk); border-radius: var(--r);
+      overflow: hidden; box-shadow: var(--shadow-sm);
+      transition: transform .35s var(--ease), box-shadow .35s;
+    }
+    .menu-card:hover { transform: translateY(-8px) scale(1.015); box-shadow: var(--shadow-lg); }
+    .card-img {
+      width: 100%; aspect-ratio: 4/3;
+      overflow: hidden; position: relative;
+      /* prevent layout shift */
+      background: var(--cream);
+    }
+    .card-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .5s ease;
+    }
+    .menu-card:hover .card-img img { transform: scale(1.07); }
+    .card-tag {
+      position: absolute; top: 12px; right: 12px;
+      background: rgba(28,18,16,.65); backdrop-filter: blur(6px);
+      color: var(--caramel);
+      font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 20px;
+    }
+    .card-body  { padding: 20px 22px 24px; }
+    .card-name  { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--espresso); margin-bottom: 6px; }
+    .card-desc  { color: #7A5A4A; font-size: .88rem; line-height: 1.6; }
+
+    /* =========== REVIEWS =========== */
+    #reviews {
+      background: var(--espresso);
+      overflow: hidden; text-align: center;
+    }
+    #reviews .section-title { color: var(--cream); }
+    #reviews .section-label { color: var(--caramel); }
+    #reviews .divider { background: var(--caramel); margin: 20px auto 52px; }
+    .carousel-track-wrap { overflow: hidden; position: relative; }
+    .carousel-track {
+      display: flex; gap: 28px;
+      transition: transform .55s var(--ease);
+      will-change: transform;
+    }
+    .review-card {
+      min-width: clamp(280px, 80vw, 460px);
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(242,234,216,.08);
+      border-radius: var(--r);
+      padding: 36px 38px;
+      text-align: left;
+      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+    }
+    .stars       { color: var(--caramel); font-size: 1rem; letter-spacing: 3px; margin-bottom: 20px; }
+    .review-text {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: clamp(1rem,2vw,1.2rem);
+      color: rgba(242,234,216,.9); line-height: 1.7; margin-bottom: 24px;
+    }
+    .review-author { font-size: .85rem; color: var(--caramel); letter-spacing: .1em; text-transform: uppercase; }
+    .carousel-dots { display: flex; gap: 8px; justify-content: center; margin-top: 40px; }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: rgba(242,234,216,.2); cursor: pointer;
+      transition: background .3s, transform .3s;
+    }
+    .dot.active { background: var(--caramel); transform: scale(1.4); }
+    .carousel-controls { display: flex; gap: 12px; justify-content: center; margin-top: 24px; }
+    .c-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 1.5px solid rgba(242,234,216,.25);
+      background: transparent; color: var(--cream); font-size: 1.1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .3s, border-color .3s;
+    }
+    .c-btn:hover { background: var(--caramel); border-color: var(--caramel); }
+
+    /* =========== GALLERY =========== */
+    #gallery { background: var(--chalk); }
+    .gallery-head { margin-bottom: 48px; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+    .g-item {
+      overflow: hidden; border-radius: 10px;
+      position: relative; cursor: pointer;
+      /* prevent layout shift */
+      background: var(--cream);
+    }
+    .g-item:nth-child(1) { grid-column: 1/6;  grid-row: 1/3; }
+    .g-item:nth-child(2) { grid-column: 6/9;  grid-row: 1/2; }
+    .g-item:nth-child(3) { grid-column: 9/13; grid-row: 1/2; }
+    .g-item:nth-child(4) { grid-column: 6/10; grid-row: 2/3; }
+    .g-item:nth-child(5) { grid-column: 10/13;grid-row: 2/3; }
+    .g-item:nth-child(6) { grid-column: 1/5;  grid-row: 3/4; }
+    .g-item:nth-child(7) { grid-column: 5/9;  grid-row: 3/4; }
+    .g-item:nth-child(8) { grid-column: 9/13; grid-row: 3/4; }
+    .g-item img {
+      width: 100%; height: 100%; min-height: 200px;
+      object-fit: cover;
+      transition: transform .5s ease;
+    }
+    .g-item:hover img { transform: scale(1.07); }
+    .g-overlay {
+      position: absolute; inset: 0;
+      background: rgba(28,18,16,0);
+      transition: background .35s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .zoom-icon {
+      color: var(--cream); font-size: 1.6rem;
+      opacity: 0; transform: scale(.7);
+      transition: opacity .35s, transform .35s;
+    }
+    .g-item:hover .g-overlay { background: rgba(28,18,16,.38); }
+    .g-item:hover .zoom-icon { opacity: 1; transform: scale(1); }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed; inset: 0; z-index: 9000;
+      background: rgba(0,0,0,.92);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden;
+      transition: opacity .35s, visibility .35s;
+    }
+    #lightbox.show { opacity: 1; visibility: visible; }
+    #lightbox img {
+      max-width: 90vw; max-height: 88vh;
+      border-radius: 10px; box-shadow: var(--shadow-lg);
+      transform: scale(.92);
+      transition: transform .4s var(--ease);
+      object-fit: contain;
+    }
+    #lightbox.show img { transform: scale(1); }
+    .lb-close {
+      position: absolute; top: 24px; right: 28px;
+      color: var(--cream); font-size: 1.8rem; cursor: pointer;
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      transition: background .25s;
+      background: none; border: none;
+      line-height: 1;
+    }
+    .lb-close:hover { background: rgba(255,255,255,.12); }
+
+    /* =========== LOCATION =========== */
+    #location { background: var(--parchment); }
+    .location-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(36px,5vw,72px);
+      align-items: start;
+    }
+    .info-card {
+      display: flex; gap: 16px;
+      margin-bottom: 20px;
+      padding: 22px;
+      background: var(--chalk);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: transform .3s, box-shadow .3s;
+    }
+    .info-card:hover { transform: translateX(6px); box-shadow: var(--shadow-md); }
+    .info-icon {
+      width: 44px; height: 44px; flex-shrink: 0;
+      border-radius: 10px;
+      background: var(--espresso); color: var(--caramel);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .info-card h4 { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--caramel); margin-bottom: 4px; }
+    .info-card p  { font-size: .97rem; color: var(--espresso); line-height: 1.5; }
+    .info-card a  { color: var(--espresso); }
+    .map-wrap {
+      border-radius: var(--r); overflow: hidden;
+      box-shadow: var(--shadow-lg); height: 380px;
+      /* prevent layout shift */
+      background: var(--cream);
+    }
+    .map-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+
+    /* =========== FOOTER =========== */
+    footer { background: var(--espresso); padding: 56px clamp(20px,6vw,80px) 32px; }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr 1fr;
+      gap: clamp(28px,4vw,60px);
+      padding-bottom: 48px;
+      border-bottom: 1px solid rgba(242,234,216,.08);
+    }
+    .footer-brand .nav-logo { font-size: 1.6rem; margin-bottom: 16px; display: block; }
+    .footer-brand p { color: rgba(242,234,216,.55); font-size: .9rem; line-height: 1.7; max-width: 280px; }
+    .socials { display: flex; gap: 12px; margin-top: 24px; }
+    .social-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid rgba(242,234,216,.15);
+      color: rgba(242,234,216,.6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .95rem;
+      transition: background .3s, color .3s, border-color .3s;
+    }
+    .social-btn:hover { background: var(--caramel); color: var(--chalk); border-color: var(--caramel); }
+    .footer-col h5 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem; color: var(--cream);
+      margin-bottom: 20px; letter-spacing: .05em;
+    }
+    .footer-col ul li              { margin-bottom: 12px; }
+    .footer-col ul li a            { color: rgba(242,234,216,.55); font-size: .9rem; transition: color .3s; }
+    .footer-col ul li a:hover      { color: var(--caramel); }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; padding-top: 28px;
+    }
+    .footer-bottom p { color: rgba(242,234,216,.35); font-size: .8rem; }
+
+    /* =========== SCROLL REVEAL =========== */
+    .reveal {
+      opacity: 0; transform: translateY(36px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left  { opacity: 0; transform: translateX(-40px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal-left.visible  { opacity: 1; transform: translateX(0); }
+    .reveal-right { opacity: 0; transform: translateX(40px);  transition: opacity .7s ease, transform .7s ease; }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+    /* Stagger children */
+    .stagger > * { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s ease; }
+    .stagger.visible > *:nth-child(1) { opacity:1;transform:none;transition-delay:.05s }
+    .stagger.visible > *:nth-child(2) { opacity:1;transform:none;transition-delay:.15s }
+    .stagger.visible > *:nth-child(3) { opacity:1;transform:none;transition-delay:.25s }
+    .stagger.visible > *:nth-child(4) { opacity:1;transform:none;transition-delay:.35s }
+    .stagger.visible > *:nth-child(5) { opacity:1;transform:none;transition-delay:.45s }
+    .stagger.visible > *:nth-child(6) { opacity:1;transform:none;transition-delay:.55s }
+    .stagger.visible > *:nth-child(7) { opacity:1;transform:none;transition-delay:.65s }
+    .stagger.visible > *:nth-child(8) { opacity:1;transform:none;transition-delay:.75s }
+
+    /* =========== KEYFRAMES =========== */
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+    /* =========== RESPONSIVE =========== */
+    @media (max-width: 900px) {
+      #about { grid-template-columns: 1fr; }
+      .about-img-wrap { aspect-ratio: 16/9; max-height: 400px; }
+      .about-badge    { left: 16px; }
+      .location-wrap  { grid-template-columns: 1fr; }
+      .map-wrap       { height: 300px; }
+      .footer-top     { grid-template-columns: 1fr 1fr; }
+      .footer-brand   { grid-column: 1/3; }
+      .gallery-grid   { grid-template-columns: 1fr 1fr; }
+      .g-item:nth-child(1) { grid-column: 1/2; grid-row: 1/2; }
+      .g-item:nth-child(2) { grid-column: 2/3; grid-row: 1/2; }
+      .g-item:nth-child(3) { grid-column: 1/2; grid-row: 2/3; }
+      .g-item:nth-child(4) { grid-column: 2/3; grid-row: 2/3; }
+      .g-item:nth-child(5) { grid-column: 1/2; grid-row: 3/4; }
+      .g-item:nth-child(6) { grid-column: 2/3; grid-row: 3/4; }
+      .g-item:nth-child(7) { grid-column: 1/2; grid-row: 4/5; }
+      .g-item:nth-child(8) { grid-column: 2/3; grid-row: 4/5; }
+    }
+    @media (max-width: 640px) {
+      .nav-links  { display: none; }
+      .nav-toggle { display: flex; }
+      .hero-btns  { gap: 12px; }
+      .btn        { padding: 12px 24px; font-size: .85rem; }
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-brand { grid-column: auto; }
+      .footer-bottom { justify-content: center; text-align: center; }
+      .gallery-grid  { grid-template-columns: 1fr; }
+      .g-item:nth-child(n) { grid-column: auto; grid-row: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── PRELOADER ─────────────────────────────────────────── -->
+<div id="preloader">
+  <div class="pre-logo">Fika</div>
+  <div class="pre-bar"></div>
+</div>
+
+<!-- ── NAVBAR ────────────────────────────────────────────── -->
+<nav id="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-logo">Fika <span>Coffee</span> Bar</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#location">Visit Us</a></li>
+  </ul>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle mobile menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile drawer -->
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <a href="#about"    class="mob-link">About</a>
+  <a href="#menu"     class="mob-link">Menu</a>
+  <a href="#reviews"  class="mob-link">Reviews</a>
+  <a href="#gallery"  class="mob-link">Gallery</a>
+  <a href="#location" class="mob-link">Visit Us</a>
+</div>
+<div class="menu-overlay" id="menuOverlay"></div>
+
+<!-- ── HERO ──────────────────────────────────────────────── -->
+<section id="hero" aria-label="Welcome to Fika Coffee Bar">
+  <div class="hero-bg">
+    <!--  Real hero photo from your uploads -->
+    <img
+      id="heroImg"
+      src="hero_jpg.PNG"
+      alt="Fika Coffee Bar – warm ambiance with fairy lights"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Kokapet · Hyderabad</p>
+    <h1 class="hero-title">Fika <span>Coffee</span><br>Bar</h1>
+    <p class="hero-sub">Pause. Sip. Enjoy.</p>
+    <div class="hero-btns">
+      <a href="#menu"     class="btn btn-primary">View Menu</a>
+      <a href="#location" class="btn btn-ghost">Visit Us</a>
+    </div>
+  </div>
+  <div class="hero-scroll" aria-hidden="true"><span></span></div>
+</section>
+
+<!-- ── ABOUT ─────────────────────────────────────────────── -->
+<section id="about">
+  <div class="about-img-wrap reveal-left">
+    <!-- Real coffee photo -->
+    <img
+      src="coffee_jpg.PNG"
+      alt="Fika Coffee Bar – signature latte with branded wooden holder"
+      loading="lazy"
+      width="600"
+      height="750"
+    />
+    <div class="about-badge">
+      <span class="num">★ 4.8</span>
+      <span class="label">Rated by guests</span>
+    </div>
+  </div>
+  <div class="about-text reveal-right">
+    <p class="section-label">Our Story</p>
+    <h2 class="section-title">A little corner<br>to <span>slow down</span></h2>
+    <div class="divider"></div>
+    <p>Nestled in the heart of Kokapet, Fika Coffee Bar is more than a café — it's your personal pause button. Inspired by the Swedish concept of <em>fika</em> (the art of taking a break with good coffee and good company), we've crafted a space that feels as warm as your favourite mug.</p>
+    <p>Our baristas take pride in every pour, and our kitchen turns out comfort food made with care. Whether you're chasing a deadline or chasing the last chapter of your book, Fika is your place to breathe.</p>
+    <p>Open late till 12 AM — because great conversations deserve time.</p>
+    <div class="about-pills stagger">
+      <span class="pill">☕ Specialty Coffee</span>
+      <span class="pill">🥑 All-day Bites</span>
+      <span class="pill">🌙 Open till 12 AM</span>
+      <span class="pill">🤍 Pet Friendly</span>
+      <span class="pill">📚 Work-friendly</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── MENU ──────────────────────────────────────────────── -->
+<section id="menu">
+  <div class="menu-head reveal">
+    <p class="section-label">What We Brew &amp; Make</p>
+    <h2 class="section-title">Our <span>Menu</span></h2>
+    <div class="divider"></div>
+  </div>
+  <div class="menu-tabs stagger" id="menuTabs" role="tablist" aria-label="Menu filter">
+    <button class="tab-btn active" data-cat="all"    role="tab" aria-selected="true">All</button>
+    <button class="tab-btn"        data-cat="coffee" role="tab" aria-selected="false">Coffee</button>
+    <button class="tab-btn"        data-cat="food"   role="tab" aria-selected="false">Food</button>
+  </div>
+  <div class="menu-grid stagger" id="menuGrid" role="list"></div>
+</section>
+
+<!-- ── REVIEWS ───────────────────────────────────────────── -->
+<section id="reviews" aria-label="Customer reviews">
+  <p class="section-label reveal">What People Say</p>
+  <h2 class="section-title reveal">Guest <span>Love</span></h2>
+  <div class="divider reveal"></div>
+  <div class="carousel-track-wrap" aria-live="polite">
+    <div class="carousel-track" id="carouselTrack"></div>
+  </div>
+  <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Review navigation"></div>
+  <div class="carousel-controls">
+    <button class="c-btn" id="prevBtn" aria-label="Previous review">&#8592;</button>
+    <button class="c-btn" id="nextBtn" aria-label="Next review">&#8594;</button>
+  </div>
+</section>
+
+<!-- ── GALLERY ───────────────────────────────────────────── -->
+<section id="gallery" aria-label="Photo gallery">
+  <div class="gallery-head reveal">
+    <p class="section-label">Captured Moments</p>
+    <h2 class="section-title">Our <span>Vibe</span></h2>
+    <div class="divider"></div>
+  </div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</section>
+
+<!-- ── LOCATION ──────────────────────────────────────────── -->
+<section id="location" aria-label="Location and contact">
+  <div class="location-wrap">
+    <div class="location-info">
+      <p class="section-label reveal">Come Find Us</p>
+      <h2 class="section-title reveal">Visit <span>Fika</span></h2>
+      <div class="divider reveal"></div>
+      <div class="stagger">
+        <div class="info-card">
+          <div class="info-icon" aria-hidden="true">📍</div>
+          <div>
+            <h4>Address</h4>
+            <p>Kokapet, Hyderabad,<br>Telangana, India</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon" aria-hidden="true">📞</div>
+          <div>
+            <h4>Phone</h4>
+            <p><a href="tel:+916302932816">063029 32816</a></p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon" aria-hidden="true">🕛</div>
+          <div>
+            <h4>Hours</h4>
+            <p>Every Day · Until 12:00 AM</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="map-wrap reveal-right">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15228.31785052012!2d78.32499!3d17.40166!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb95b1ee5afb77%3A0xe47e10a68a99fb2c!2sKokapet%2C%20Hyderabad%2C%20Telangana!5e0!3m2!1sen!2sin!4v1718000000000"
+        allowfullscreen
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="Fika Coffee Bar location – Kokapet, Hyderabad"
+      ></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="nav-logo">Fika <span>Coffee</span> Bar</span>
+      <p>Your daily pause in the heart of Kokapet. Coffee crafted with love, served with soul.</p>
+      <div class="socials">
+        <a class="social-btn" href="#" aria-label="Instagram">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+        </a>
+        <a class="social-btn" href="#" aria-label="Facebook">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+          </svg>
+        </a>
+        <a class="social-btn" href="#" aria-label="X / Twitter">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </a>
+        <a class="social-btn" href="#" aria-label="Zomato">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Menu Highlights</h5>
+      <ul>
+        <li><a href="#menu">Hazelnut Latte</a></li>
+        <li><a href="#menu">Cortado</a></li>
+        <li><a href="#menu">Americano</a></li>
+        <li><a href="#menu">Sea Salt Coffee</a></li>
+        <li><a href="#menu">Avocado Toast</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Quick Links</h5>
+      <ul>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#location">Location</a></li>
+        <li><a href="tel:+916302932816">Call Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Fika Coffee Bar · Kokapet, Hyderabad</p>
+    <p>Made with ☕ and warmth</p>
+  </div>
+</footer>
+
+<!-- ── LIGHTBOX ──────────────────────────────────────────── -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image lightbox">
+  <button class="lb-close" id="lbClose" aria-label="Close lightbox">✕</button>
+  <img id="lbImg" src="" alt="Gallery preview" />
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     JAVASCRIPT  — observer declared FIRST, used everywhere
+     ═══════════════════════════════════════════════════════ -->
+<script>
+(function () {
+  'use strict';
+
+  /* ── 1. INTERSECTION OBSERVER (must be first) ─────────── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  // Observe all static reveal elements in the HTML
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .stagger')
+    .forEach(el => observer.observe(el));
+
+  /* ── 2. DATA ──────────────────────────────────────────── */
+  /* Coffee menu items — first 2 use your real uploaded images,
+     remainder use Unsplash fallbacks (swap paths as needed)   */
+  const menuItems = [
+    {
+      name: 'Hazelnut Latte',
+      desc: 'Smooth espresso with creamy steamed milk and rich hazelnut syrup.',
+      cat: 'coffee', tag: 'Fan Favourite',
+      img: 'coffee_jpg.PNG'
+    },
+    {
+      name: 'Cortado',
+      desc: 'Equal parts espresso and warm milk — bold, balanced, beautiful.',
+      cat: 'coffee', tag: 'Classic',
+      img: 'vibe_jpg.PNG'
+    },
+    {
+      name: 'Americano',
+      desc: 'A double shot of espresso stretched with hot water. Clean and strong.',
+      cat: 'coffee', tag: 'Bold',
+      img: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=600&q=80'
+    },
+    {
+      name: 'Sea Salt Coffee',
+      desc: 'Sweet cold brew topped with a silky sea-salted cream. Addictive.',
+      cat: 'coffee', tag: 'Signature',
+      img: 'https://images.unsplash.com/photo-1572286258217-215cf8e9f7d1?w=600&q=80'
+    },
+    {
+      name: 'Avocado Toast',
+      desc: 'Smashed avocado on sourdough with chilli flakes, lemon & seeds.',
+      cat: 'food', tag: 'Healthy',
+      img: 'food_jpg.PNG'
+    },
+    {
+      name: 'Cheesy Garlic Bread',
+      desc: 'Toasted baguette loaded with garlic butter and melted mozzarella.',
+      cat: 'food', tag: 'Must Try',
+      img: 'https://images.unsplash.com/photo-1528736235302-52922df5c122?w=600&q=80'
+    },
+    {
+      name: 'Chicken Basil Bliss',
+      desc: 'Grilled chicken, fresh basil pesto and mozzarella in a toasted ciabatta.',
+      cat: 'food', tag: "Chef's Pick",
+      img: 'food_jpg__2_.PNG'
+    },
+    {
+      name: 'Nashville Fried Chicken',
+      desc: 'Spiced crispy chicken with pickles and house slaw on a brioche bun.',
+      cat: 'food', tag: 'Spicy',
+      img: 'https://images.unsplash.com/photo-1562967914-608f82629710?w=600&q=80'
+    }
+  ];
+
+  const reviews = [
+    { text: 'Super friendly staff and such a cute little café. The ambiance makes you want to stay forever.', author: 'Priya M.', stars: 5 },
+    { text: 'Good food, good service, great experience overall. Became my go-to work-from-café spot!',        author: 'Rahul S.', stars: 5 },
+    { text: 'The hazelnut latte and cheesy garlic toast are absolutely amazing. Nothing else like it in Kokapet.', author: 'Sneha R.', stars: 5 },
+    { text: 'Smooth and rich Americano — exactly how I like it. Staff knew what I needed before I even finished ordering.', author: 'Aakash D.', stars: 5 },
+    { text: 'The sea salt coffee is next level. Never leaving Kokapet without stopping here first.',            author: 'Meera K.', stars: 5 }
+  ];
+
+  /* Gallery uses your real uploaded images in order */
+  const galleryImgs = [
+    { src: 'exterior_jpg__2_.PNG', alt: 'Fika outdoor seating with fairy lights and lush greenery' },
+    { src: 'entrance_jpg.PNG',     alt: 'Fika Coffee Bar illuminated entrance sign at night' },
+    { src: 'interior_jpg.PNG',     alt: 'Fika indoor seating — warm pendant lights, concrete walls' },
+    { src: 'exterior_jpg.PNG',     alt: 'Fika exterior night view with neon sign' },
+    { src: 'gallery1_jpg.PNG',     alt: 'Fika Coffee Bar canopy and signage by day' },
+    { src: 'coffee_jpg.PNG',       alt: 'Fika signature latte on marble table' },
+    { src: 'food_jpg.PNG',         alt: 'Fika food plate – full breakfast bowl' },
+    { src: 'vibe_jpg.PNG',         alt: 'Fika table setup with two espressos and tropical plants' }
+  ];
+
+  /* ── 3. PRELOADER ────────────────────────────────────────── */
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('preloader').classList.add('hidden');
+      const heroImg = document.getElementById('heroImg');
+      if (heroImg) heroImg.classList.add('loaded');
+    }, 900);
+  });
+
+  /* ── 4. NAVBAR ───────────────────────────────────────────── */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+
+  const navToggle  = document.getElementById('navToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const menuOverlay = document.getElementById('menuOverlay');
+
+  function closeMobileMenu() {
+    navToggle.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    mobileMenu.classList.remove('open');
+    mobileMenu.setAttribute('aria-hidden', 'true');
+    menuOverlay.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  navToggle.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.toggle('open');
+    navToggle.classList.toggle('open', isOpen);
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+    mobileMenu.setAttribute('aria-hidden', String(!isOpen));
+    menuOverlay.classList.toggle('show', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  });
+  menuOverlay.addEventListener('click', closeMobileMenu);
+  document.querySelectorAll('.mob-link').forEach(l => l.addEventListener('click', closeMobileMenu));
+
+  /* ── 5. PARALLAX ─────────────────────────────────────────── */
+  const heroImg = document.getElementById('heroImg');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (heroImg && y < window.innerHeight * 1.5) {
+      heroImg.style.transform = `scale(1.08) translateY(${y * 0.18}px)`;
+    }
+  }, { passive: true });
+
+  /* ── 6. MENU RENDER ──────────────────────────────────────── */
+  function renderMenu(cat) {
+    const grid  = document.getElementById('menuGrid');
+    const items = (!cat || cat === 'all')
+      ? menuItems
+      : menuItems.filter(i => i.cat === cat);
+
+    grid.innerHTML = items.map(item => `
+      <article class="menu-card" role="listitem">
+        <div class="card-img">
+          <img src="${item.img}" alt="${item.name}" loading="lazy" width="400" height="300" />
+          <span class="card-tag">${item.tag}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-name">${item.name}</div>
+          <div class="card-desc">${item.desc}</div>
+        </div>
+      </article>
+    `).join('');
+
+    // Observe every newly injected card (observer already initialised above)
+    grid.querySelectorAll('.menu-card').forEach(el => observer.observe(el));
+  }
+
+  renderMenu('all');
+
+  document.getElementById('menuTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    renderMenu(btn.dataset.cat);
+  });
+
+  /* ── 7. REVIEWS CAROUSEL ────────────────────────────────── */
+  const track    = document.getElementById('carouselTrack');
+  const dotsWrap = document.getElementById('carouselDots');
+
+  track.innerHTML = reviews.map(r => `
+    <div class="review-card">
+      <div class="stars" aria-label="${r.stars} stars">${'★'.repeat(r.stars)}</div>
+      <p class="review-text">"${r.text}"</p>
+      <div class="review-author">— ${r.author}</div>
+    </div>
+  `).join('');
+
+  dotsWrap.innerHTML = reviews.map((_, i) =>
+    `<button class="dot${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Go to review ${i + 1}"></button>`
+  ).join('');
+
+  let current = 0;
+
+  function getCardW() {
+    const card = track.querySelector('.review-card');
+    return card ? card.offsetWidth + 28 : 0;
+  }
+
+  function goTo(n) {
+    current = (n + reviews.length) % reviews.length;
+    const w = getCardW();
+    track.style.transform = `translateX(calc(-${current * w}px + 50% - ${w / 2}px))`;
+    dotsWrap.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+    });
+  }
+
+  goTo(0);
+  document.getElementById('prevBtn').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => goTo(current + 1));
+  dotsWrap.addEventListener('click', e => {
+    const d = e.target.closest('.dot');
+    if (d) goTo(+d.dataset.i);
+  });
+
+  let autoAdv = setInterval(() => goTo(current + 1), 4500);
+  track.parentElement.addEventListener('mouseenter', () => clearInterval(autoAdv));
+  track.parentElement.addEventListener('mouseleave', () => {
+    autoAdv = setInterval(() => goTo(current + 1), 4500);
+  });
+  window.addEventListener('resize', () => goTo(current));
+
+  // Swipe support
+  let startX = 0;
+  track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+  track.addEventListener('touchend',   e => {
+    const diff = startX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) goTo(current + (diff > 0 ? 1 : -1));
+  });
+
+  /* ── 8. GALLERY ─────────────────────────────────────────── */
+  const galleryGrid = document.getElementById('galleryGrid');
+
+  galleryGrid.innerHTML = galleryImgs.map((item, i) => `
+    <div class="g-item" data-src="${item.src}" role="button" tabindex="0" aria-label="View ${item.alt}">
+      <img src="${item.src}" alt="${item.alt}" loading="lazy" width="600" height="400" />
+      <div class="g-overlay"><span class="zoom-icon" aria-hidden="true">⊕</span></div>
+    </div>
+  `).join('');
+
+  // Stagger-reveal each gallery tile
+  galleryGrid.querySelectorAll('.g-item').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.07}s`;
+    el.classList.add('reveal');
+    observer.observe(el);
+  });
+
+  /* ── 9. LIGHTBOX ────────────────────────────────────────── */
+  const lightbox = document.getElementById('lightbox');
+  const lbImg    = document.getElementById('lbImg');
+
+  function openLightbox(src, alt) {
+    lbImg.src = src;
+    lbImg.alt = alt || 'Gallery image';
+    lightbox.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('lbClose').focus();
+  }
+
+  function closeLb() {
+    lightbox.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  galleryGrid.addEventListener('click', e => {
+    const item = e.target.closest('.g-item');
+    if (!item) return;
+    const imgEl = item.querySelector('img');
+    openLightbox(item.dataset.src, imgEl ? imgEl.alt : '');
+  });
+
+  // Keyboard: Enter / Space on gallery tiles
+  galleryGrid.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const item = e.target.closest('.g-item');
+      if (item) { e.preventDefault(); const imgEl = item.querySelector('img'); openLightbox(item.dataset.src, imgEl ? imgEl.alt : ''); }
+    }
+  });
+
+  document.getElementById('lbClose').addEventListener('click', closeLb);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLb(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && lightbox.classList.contains('show')) closeLb(); });
+
+})();
+</script>
+</body>
+</html>
